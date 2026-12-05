@@ -74,6 +74,8 @@ function runGame() {
   let best = readBest();
   let accumulator = 0;
   let last = performance.now();
+  // Debug hook for play-testing: the live world and screen, read-only.
+  window.__aurora = { world, screen: () => screen };
 
   function restart() {
     resetWorld(world, createRandom(seed));
