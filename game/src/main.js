@@ -17,7 +17,7 @@ import {
 } from './render.js';
 import { createAudio } from './audio.js';
 import { stageShot } from './shots.js';
-import { EVENT_HIT, EVENT_OVER, EVENT_REFUEL, EVENT_REVEAL, EVENT_SCAN, EVENT_SURVEY } from './config.js';
+import { EVENT_CACHE, EVENT_HIT, EVENT_OVER, EVENT_REFUEL, EVENT_REVEAL, EVENT_SCAN, EVENT_SURVEY } from './config.js';
 
 const MAX_FRAME = 0.25;
 
@@ -53,6 +53,7 @@ function playEvents(events) {
   if (events & EVENT_REVEAL) audio.reveal();
   if (events & EVENT_HIT) audio.hit();
   if (events & EVENT_REFUEL) audio.refuel();
+  if (events & EVENT_CACHE) audio.refuel();
   if (events & EVENT_OVER) audio.over();
 }
 
@@ -158,6 +159,7 @@ function runGame() {
         ty: thrust.ty,
         scan: input.scanHeld(),
         dock: input.dockHeld(),
+        boost: input.boost(),
         targetId: world.targetId,
       });
       accumulator -= STEP;

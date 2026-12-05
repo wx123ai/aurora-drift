@@ -38,12 +38,12 @@ function pilotInput(world) {
       return {
         tx: Math.max(-1, Math.min(1, -ship.vx / 60)),
         ty: Math.max(-1, Math.min(1, -ship.vy / 60)),
-        scan: false, dock: true, targetId: site.id,
+        scan: false, dock: true, boost: false, targetId: site.id,
       };
     }
   }
   const target = chooseTarget(world);
-  if (!target) return { tx: 0, ty: 0, scan: false, dock: false };
+  if (!target) return { tx: 0, ty: 0, scan: false, dock: false, boost: false };
   const dx = target.x - ship.x;
   const dy = target.y - ship.y;
   const dist = Math.hypot(dx, dy) || 1;
@@ -54,7 +54,7 @@ function pilotInput(world) {
   const tx = magnitude > 15 ? dvx / magnitude : 0;
   const ty = magnitude > 15 ? dvy / magnitude : 0;
   const scan = !target.scanned && dist < 480;
-  return { tx, ty, scan, dock: false, targetId: target.id };
+  return { tx, ty, scan, dock: false, boost: false, targetId: target.id };
 }
 
 function runFor(world, seconds) {
@@ -87,7 +87,7 @@ export function stageShot(name, world) {
     }
     if (world.status === 'complete') return { screen: SCREEN_COMPLETE };
     if (world.status === 'play' && world.ship.fuel > 5) {
-      stepWorld(world, SAMPLE, { tx: 0, ty: 0, scan: true, dock: false });
+      stepWorld(world, SAMPLE, { tx: 0, ty: 0, scan: true, dock: false, boost: false });
     }
     return { screen: world.status === 'play' ? SCREEN_PLAY : SCREEN_OVER };
   }

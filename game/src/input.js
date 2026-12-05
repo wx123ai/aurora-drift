@@ -56,6 +56,10 @@ export function createInput(canvas) {
     dockHeld() {
       return held('KeyF');
     },
+    /** Hold Shift for a hard burn: 1.6x thrust, 2.2x fuel. */
+    boost() {
+      return held('ShiftLeft', 'ShiftRight');
+    },
     /** True once for a key pressed since the last frame. */
     action(name) {
       const map = {

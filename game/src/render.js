@@ -111,6 +111,29 @@ export function createRenderer(canvas) {
       ctx.ellipse(x, y, r * 1.25, r * 0.2, -0.3, 0, Math.PI * 2);
       ctx.stroke();
     }
+    if (site.kind === 'crystal') {
+      // A thin ring of shard-light around the spires.
+      ctx.strokeStyle = 'rgba(201, 140, 255, 0.5)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.ellipse(x, y, r * 1.35, r * 0.3, -0.25, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    if (site.kind === 'ocean') {
+      // A bright ice cap across the top of the world ocean.
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      ctx.beginPath();
+      ctx.ellipse(x, y - r * 0.55, r * 0.62, r * 0.26, 0, Math.PI, Math.PI * 2);
+      ctx.fill();
+    }
+    if (site.kind === 'lava') {
+      // Heat glow breathing under the cracked crust.
+      const heat = 0.25 + 0.2 * Math.sin(time * 2.1);
+      ctx.fillStyle = `rgba(255, 122, 60, ${heat.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.75, 0, Math.PI * 2);
+      ctx.fill();
+    }
     if (site.kind === 'lava' || site.kind === 'crystal' || site.kind === 'ruin') {
       for (const spot of craterSpots(hashString(site.id), 6)) {
         ctx.fillStyle = 'rgba(0,0,0,0.28)';
@@ -201,10 +224,11 @@ export function createRenderer(canvas) {
     const ship = world.ship;
     const timeLeft = Math.max(0, 360 - world.time);
     const sol = Math.min(12, Math.ceil(world.time / 30) || 1);
+    const blink = Math.sin(time * 6) > 0;
     ctx.fillStyle = 'rgba(4, 8, 18, 0.55)';
     ctx.fillRect(0, 0, VIEW.width, 30);
-    bar(12, 4, 190, 'FUEL', ship.fuel, 100, ship.fuel < 25 ? '#ff5d5d' : '#ffb347');
-    bar(212, 4, 190, 'HULL', ship.hull, 100, ship.hull < 30 ? '#ff5d5d' : '#7ddc6a');
+    bar(12, 4, 190, 'FUEL', ship.fuel, 100, ship.fuel < 25 ? (blink ? '#ff5d5d' : '#ffb347') : '#ffb347');
+    bar(212, 4, 190, 'HULL', ship.hull, 100, ship.hull < 30 ? (blink ? '#ff5d5d' : '#7ddc6a') : '#7ddc6a');
     ctx.font = 'bold 13px monospace';
     ctx.fillStyle = '#ffd479';
     ctx.fillText(`DATA ${world.data}`, 420, 19);
@@ -212,6 +236,19 @@ export function createRenderer(canvas) {
     ctx.fillText(`${world.credits}cr`, 520, 19);
     ctx.fillStyle = '#ffffff';
     ctx.fillText(`SURVEYED ${world.surveyedCount}/8`, 600, 19);
+    // Warnings a captain cannot miss.
+    if (world.status === 'play') {
+      ctx.font = 'bold 13px monospace';
+      ctx.textAlign = 'center';
+      if (ship.fuel < 25 && blink) {
+        ctx.fillStyle = '#ff8a7a';
+        ctx.fillText('LOW FUEL — dock at Port Meridian or scoop at Hollow Choir', VIEW.width / 2, 68);
+      } else if (ship.hull < 30 && blink) {
+        ctx.fillStyle = '#ff8a7a';
+        ctx.fillText('HULL CRITICAL — steer clear of the asteroids', VIEW.width / 2, 68);
+      }
+      ctx.textAlign = 'left';
+    }
     ctx.fillStyle = timeLeft < 60 ? '#ff8a7a' : '#c9d6e8';
     const minutes = Math.floor(timeLeft / 60);
     const seconds = Math.floor(timeLeft % 60).toString().padStart(2, '0');
@@ -328,12 +365,67 @@ export function createRenderer(canvas) {
         ctx.lineTo(target.x - cam.x, target.y - cam.y);
         ctx.stroke();
         ctx.setLineDash([]);
+        // When the objective is off-screen, an arrow at the edge points at it.
+        const tx = target.x - cam.x;
+        const ty = target.y - cam.y;
+        if (tx < 0 || tx > VIEW.width || ty < 30 || ty > VIEW.height) {
+          const cx = Math.max(24, Math.min(VIEW.width - 24, tx));
+          const cy = Math.max(54, Math.min(VIEW.height - 24, ty));
+          const angle = Math.atan2(ty - (world.ship.y - cam.y), tx - (world.ship.x - cam.x));
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(angle);
+          ctx.fillStyle = '#7fd4ff';
+          ctx.beginPath();
+          ctx.moveTo(14, 0);
+          ctx.lineTo(-8, -9);
+          ctx.lineTo(-8, 9);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          ctx.font = 'bold 11px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#7fd4ff';
+          ctx.fillText(target.name, cx, cy + 26);
+          ctx.textAlign = 'left';
+        }
       }
 
       ctx.save();
       ctx.translate(-cam.x, -cam.y);
       for (const site of world.sites) {
         if (site.revealed) drawPlanet(site, cam, time);
+      }
+      // A pulsing ring marks the objective, so the eye finds it at a glance.
+      if (target && screen === SCREEN_PLAY) {
+        const pulse = 0.5 + 0.5 * Math.sin(time * 3);
+        ctx.strokeStyle = `rgba(127, 212, 255, ${0.45 + 0.35 * pulse})`;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.arc(target.x, target.y, target.radius + 14 + pulse * 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      // Supply caches: glowing cargo pods, worth a detour.
+      for (const cache of world.caches) {
+        if (cache.taken) continue;
+        const bob = Math.sin(time * 2 + cache.x) * 4;
+        ctx.save();
+        ctx.translate(cache.x, cache.y + bob);
+        ctx.rotate(Math.PI / 4);
+        ctx.fillStyle = 'rgba(255, 212, 121, 0.25)';
+        ctx.fillRect(-14, -14, 28, 28);
+        ctx.fillStyle = '#ffd479';
+        ctx.fillRect(-9, -9, 18, 18);
+        ctx.fillStyle = '#7a5a1a';
+        ctx.fillRect(-3, -9, 6, 18);
+        ctx.restore();
+        ctx.font = 'bold 11px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffd479';
+        ctx.fillText('SUPPLY CACHE', cache.x, cache.y + bob + 30);
+        ctx.textAlign = 'left';
       }
       // Asteroids.
       for (const rock of world.asteroids) {
@@ -417,18 +509,30 @@ export function createRenderer(canvas) {
       }
 
       if (screen === SCREEN_TITLE) {
+        const roster = world.sites.filter((s) => s.kind !== 'base' && s.id !== 'anomaly');
+        const rosterLine = (list) => list.map((s) => `· ${s.name} ${s.data}`).join('   ');
         overlay('AURORA DRIFT', [
           'Survey the Veil Reach — 8 sites, 12 sols, one ship.',
           '',
-          'WASD / arrows — thrust    E — scan    F — hold to survey / refuel',
-          'Click a planet to set it as your target    P — pause    M — mute',
+          rosterLine(roster.slice(0, 4)),
+          rosterLine(roster.slice(4)),
+          'Derelict K-9 or Vesper Ruin hides a ninth signal — the Veil Anomaly.',
+          '',
+          'WASD / arrows — thrust    SHIFT — boost burn    E — scan',
+          'F — hold to survey / refuel    Click a planet to retarget',
+          'P — pause    M — mute    Fly through supply caches for fuel + credits',
           '',
           `Best score: ${best}`,
           '',
           'Press ENTER or click to launch',
         ], '#7fd4ff');
       } else if (screen === SCREEN_PAUSED) {
-        overlay('PAUSED', ['Press P to keep flying.'], '#c9d6e8');
+        overlay('PAUSED', [
+          'WASD / arrows — thrust    SHIFT — boost    E — scan    F — survey / refuel',
+          'Click a planet to retarget    M — mute    R — restart',
+          '',
+          'Press P to keep flying.',
+        ], '#c9d6e8');
       } else if (screen === SCREEN_OVER) {
         overlay('MISSION OVER', [
           world.reason,
@@ -439,8 +543,10 @@ export function createRenderer(canvas) {
           'Press R to fly again',
         ], '#ff8a7a');
       } else if (screen === SCREEN_COMPLETE) {
+        const surveyed = world.sites.filter((s) => s.surveyed).map((s) => s.name).join(' · ');
         overlay('SECTOR CHARTED', [
           'All 8 sites surveyed. The Veil Reach is yours, Captain.',
+          surveyed,
           '',
           `Data: ${world.data}     Credits: ${world.credits}     Hull: ${Math.round(world.ship.hull)}`,
           `Final score: ${world.data + world.credits * 2 + Math.round(world.ship.hull)}`,

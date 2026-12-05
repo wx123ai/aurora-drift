@@ -2,7 +2,10 @@
 // and the log. Pure rules — no drawing, no input, no sound. A fixed step
 // (1/60 s) makes a shot's autopilot replay exactly the same game.
 import {
-  ASTEROID_COUNT, ASTEROID_DAMAGE, EVENT_HIT, EVENT_OVER, EVENT_REFUEL,
+  ASTEROID_COUNT, ASTEROID_DAMAGE, BOOST_FUEL_MULT, BOOST_MAX_SPEED,
+  BOOST_MULT,
+  CACHE_COUNT, CACHE_CREDITS, CACHE_FUEL, CACHE_RADIUS, EVENT_CACHE,
+  EVENT_HIT, EVENT_OVER, EVENT_REFUEL,
   EVENT_REVEAL, EVENT_SCAN, EVENT_SURVEY, MISSION_SECONDS, REFUEL_COST,
   REFUEL_SECONDS, SCAN_RANGE, SHIP, SITES, SITE_SPOTS, SOL_SECONDS,
   SURVEY_SECONDS, WORLD,
@@ -49,6 +52,18 @@ function buildAsteroids(next) {
   return rocks;
 }
 
+function buildCaches(next) {
+  // Fixed neighbourhoods, seeded jitter: a cache is always findable on a
+  // sensible route, never on top of a site.
+  const spots = [[1050, 560], [1700, 1150], [1150, 1200]];
+  return spots.slice(0, CACHE_COUNT).map(([bx, by], i) => ({
+    id: `cache-${i}`,
+    x: bx + (next() - 0.5) * 160,
+    y: by + (next() - 0.5) * 160,
+    taken: false,
+  }));
+}
+
 /** A fresh sector from a seeded random source. */
 export function createWorld(next, seed) {
   const world = {
@@ -57,6 +72,7 @@ export function createWorld(next, seed) {
     ship: { x: 300, y: 830, vx: 0, vy: 0, angle: -Math.PI / 2, hull: SHIP.startHull, fuel: SHIP.startFuel },
     sites: buildSites(next),
     asteroids: buildAsteroids(next),
+    caches: buildCaches(next),
     particles: [],
     pulses: [],
     log: [],
@@ -164,15 +180,17 @@ export function stepWorld(world, dt, input) {
   world.dockMessageTime = Math.max(0, world.dockMessageTime - dt);
 
   const ship = world.ship;
+  const boosting = !!input.boost && ship.fuel > 0;
   const thrusting = (input.tx !== 0 || input.ty !== 0) && ship.fuel > 0;
   if (thrusting) {
     const len = Math.hypot(input.tx, input.ty) || 1;
-    const ax = (input.tx / len) * SHIP.thrust;
-    const ay = (input.ty / len) * SHIP.thrust;
+    const accel = SHIP.thrust * (boosting ? BOOST_MULT : 1);
+    const ax = (input.tx / len) * accel;
+    const ay = (input.ty / len) * accel;
     ship.vx += ax * dt;
     ship.vy += ay * dt;
     ship.angle = Math.atan2(input.ty, input.tx);
-    ship.fuel = Math.max(0, ship.fuel - SHIP.thrustFuel * dt);
+    ship.fuel = Math.max(0, ship.fuel - SHIP.thrustFuel * (boosting ? BOOST_FUEL_MULT : 1) * dt);
     const backX = ship.x - Math.cos(ship.angle) * 16;
     const backY = ship.y - Math.sin(ship.angle) * 16;
     world.particles.push({
@@ -186,9 +204,10 @@ export function stepWorld(world, dt, input) {
   ship.vx *= drag;
   ship.vy *= drag;
   const speed = Math.hypot(ship.vx, ship.vy);
-  if (speed > SHIP.maxSpeed) {
-    ship.vx = (ship.vx / speed) * SHIP.maxSpeed;
-    ship.vy = (ship.vy / speed) * SHIP.maxSpeed;
+  const maxSpeed = boosting ? BOOST_MAX_SPEED : SHIP.maxSpeed;
+  if (speed > maxSpeed) {
+    ship.vx = (ship.vx / speed) * maxSpeed;
+    ship.vy = (ship.vy / speed) * maxSpeed;
   }
   ship.x += ship.vx * dt;
   ship.y += ship.vy * dt;
@@ -222,6 +241,19 @@ export function stepWorld(world, dt, input) {
         events |= EVENT_HIT;
         break;
       }
+    }
+  }
+
+  // Supply caches: fly through one to take it.
+  for (const cache of world.caches) {
+    if (cache.taken) continue;
+    if (distance(ship.x, ship.y, cache.x, cache.y) < CACHE_RADIUS + SHIP.radius) {
+      cache.taken = true;
+      ship.fuel = Math.min(100, ship.fuel + CACHE_FUEL);
+      world.credits += CACHE_CREDITS;
+      spawnParticles(world, cache.x, cache.y, 22, '#ffd479', 110);
+      pushLog(world, `Supply cache: +${CACHE_FUEL} fuel, +${CACHE_CREDITS}cr. Someone left it here for a reason.`);
+      events |= EVENT_CACHE;
     }
   }
 

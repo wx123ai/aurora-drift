@@ -32,6 +32,18 @@ export const SCAN_RANGE = 520;
 export const ASTEROID_COUNT = 26;
 export const ASTEROID_DAMAGE = 8;
 
+// Boost: hold Shift for a hard burn — 1.6x thrust at 2.2x fuel.
+export const BOOST_MULT = 1.6;
+export const BOOST_FUEL_MULT = 2.2;
+export const BOOST_MAX_SPEED = 330;
+
+// Supply caches: drifting cargo pods a captain can fly through.
+// Each one is a small route decision of its own.
+export const CACHE_COUNT = 3;
+export const CACHE_FUEL = 20;
+export const CACHE_CREDITS = 10;
+export const CACHE_RADIUS = 34;
+
 // Sites worth reaching. The anomaly starts hidden: surveying the derelict
 // station reveals it, so one discovery changes the next move.
 export const SITES = [
@@ -67,3 +79,4 @@ export const EVENT_HIT = 4;
 export const EVENT_OVER = 8;
 export const EVENT_REFUEL = 16;
 export const EVENT_REVEAL = 32;
+export const EVENT_CACHE = 64;
