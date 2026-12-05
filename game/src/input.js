@@ -6,6 +6,7 @@ export const ACTION_SCAN = 'scan';
 export const ACTION_DOCK = 'dock';
 export const ACTION_MUTE = 'mute';
 export const ACTION_RESTART = 'restart';
+export const ACTION_HELP = 'help';
 
 export function createInput(canvas) {
   const keys = new Set();
@@ -69,6 +70,7 @@ export function createInput(canvas) {
         [ACTION_DOCK]: ['KeyF'],
         [ACTION_MUTE]: ['KeyM'],
         [ACTION_RESTART]: ['KeyR'],
+        [ACTION_HELP]: ['KeyH'],
       };
       return (map[name] ?? []).some((code) => pressed.has(code));
     },

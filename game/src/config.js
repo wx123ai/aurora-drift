@@ -55,6 +55,8 @@ export const SITES = [
   { id: 'derelict', name: 'Derelict K-9', kind: 'station', color: '#9aa7b5', radius: 40, data: 180, credits: 40, blurb: 'A dead station, crew gone. Its star charts point somewhere new…' },
   { id: 'fungal', name: 'Mycorrh Reach', kind: 'jungle', color: '#7ddc6a', radius: 54, data: 150, credits: 30, blurb: 'Spore forests that glow at dusk. Spores catalogued, samples sealed.' },
   { id: 'ruin', name: 'Vesper Ruin', kind: 'ruin', color: '#ff5d7a', radius: 50, data: 200, credits: 45, blurb: 'A fallen colony, overgrown. Its archive names the Veil Anomaly.' },
+  { id: 'glacier', name: "Glacier's End", kind: 'ice', color: '#bfe9ff', radius: 50, data: 130, credits: 28, blurb: 'A frozen world at the edge of the Reach. Ice cores hide old water.' },
+  { id: 'dune', name: 'Dune of Echoes', kind: 'desert', color: '#e8c98a', radius: 52, data: 170, credits: 38, blurb: 'Singing dunes under twin suns. The echoes answer back.' },
   { id: 'anomaly', name: 'Veil Anomaly', kind: 'anomaly', color: '#5ff2d6', radius: 44, data: 400, credits: 90, blurb: 'It should not exist. It sings in prime numbers. Surveyed — history made.' },
 ];
 
@@ -69,6 +71,8 @@ export const SITE_SPOTS = {
   derelict: [900, 1450],
   fungal: [1550, 1400],
   ruin: [2150, 1550],
+  glacier: [420, 180],
+  dune: [1850, 900],
   anomaly: [1300, 240],
 };
 

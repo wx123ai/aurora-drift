@@ -15,15 +15,17 @@ You are the survey captain of the *Kestrel*, mapping the Veil Reach in 12 sols. 
 - **Survey:** hold F near a site — 3 seconds on station, then the discovery lands in your log.
 - **Refuel:** dock at Port Meridian (10cr) or scoop hydrogen from the gas giant. Fly through drifting **supply caches** for +20 fuel and +10cr.
 - **Hazards:** drifting asteroids damage your hull. The HUD flashes a warning when fuel or hull runs low. Run out of fuel adrift, lose your hull, or let the 12 sols run out, and the mission ends.
-- **Score:** survey data + credits + hull bonus. Survey all 8 sites to chart the sector.
+- **Score:** survey data + credits + hull bonus. Survey all 10 sites to chart the sector.
 
-## What's new in v2 (Round 2 entry)
+## What's new in v2/v3 (Round 2 entry + improvements)
 
 - **Boost burn:** hold Shift for 1.6× thrust at 2.2× fuel — a real trade-off when a sol is running out.
 - **Supply caches:** three drifting cargo pods to fly through (+20 fuel, +10cr each), so routes have a second decision.
 - **Objective ring + edge arrow:** the target site is ringed on-screen and pointed at when off-screen.
 - **HUD warnings:** fuel and hull bars flash and a warning line appears when either runs low.
-- **Richer screens:** the title screen lists all 8 sites and their survey values, the pause screen lists every control, and the completion screen names every site surveyed.
+- **Richer screens:** the title screen lists all 10 sites and their survey values, the pause screen lists every control, and the completion screen names every site surveyed.
+- **Two new sites:** Glacier's End (ice world) and Dune of Echoes (singing dunes).
+- **Help overlay:** press H any time to see every control; the world waits while it is open.
 - **Planet variety:** Crystal Reach has a shard ring, Tideglass an ice cap, Emberfall a breathing heat glow.
 
 ## Run it

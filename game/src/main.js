@@ -9,7 +9,7 @@ import { BEST_KEY, STEP } from './config.js';
 import { createRandom } from './random.js';
 import { createWorld, dockableSite, missionScore, resetWorld, siteById, stepWorld } from './world.js';
 import {
-  ACTION_CONFIRM, ACTION_MUTE, ACTION_PAUSE, ACTION_RESTART, createInput,
+  ACTION_CONFIRM, ACTION_HELP, ACTION_MUTE, ACTION_PAUSE, ACTION_RESTART, createInput,
 } from './input.js';
 import {
   SCREEN_COMPLETE, SCREEN_OVER, SCREEN_PAUSED, SCREEN_PLAY, SCREEN_TITLE,
@@ -72,6 +72,7 @@ function runShot(name) {
 function runGame() {
   const input = createInput(canvas);
   let screen = SCREEN_TITLE;
+  let helpOpen = false;
   let best = readBest();
   let accumulator = 0;
   let last = performance.now();
@@ -121,6 +122,14 @@ function runGame() {
     }
     if (screen === SCREEN_PAUSED) {
       renderer.draw(world, SCREEN_PAUSED, best, { thrusting: false, dockHint: '' });
+      input.endFrame();
+      return;
+    }
+
+    // H opens the help overlay; the world waits while it is open.
+    if (input.action(ACTION_HELP)) helpOpen = !helpOpen;
+    if (helpOpen) {
+      renderer.draw(world, SCREEN_PLAY, best, { thrusting: false, dockHint: '', help: true });
       input.endFrame();
       return;
     }

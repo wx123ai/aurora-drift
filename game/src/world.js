@@ -89,7 +89,7 @@ export function createWorld(next, seed) {
     dockMessage: '',
     dockMessageTime: 0,
   };
-  pushLog(world, 'Launched from Port Meridian. Survey the Veil Reach — 8 sites, 12 sols.');
+  pushLog(world, 'Launched from Port Meridian. Survey the Veil Reach — 10 sites, 12 sols.');
   pushLog(world, 'Target set: Emberfall. Thrust with WASD, scan with E, dock with F.');
   return world;
 }
@@ -157,11 +157,11 @@ function finishSurvey(world, site) {
     events |= EVENT_REVEAL;
     pushLog(world, 'NEW SIGNAL: the Veil Anomaly, far north. Something is out there.');
   }
-  if (world.surveyedCount >= 8) {
+  if (world.surveyedCount >= 10) {
     world.status = 'complete';
     world.reason = 'Sector fully surveyed.';
     events |= EVENT_OVER;
-    pushLog(world, 'ALL 8 SITES SURVEYED. The Veil Reach is charted. Mission complete.');
+    pushLog(world, 'ALL 10 SITES SURVEYED. The Veil Reach is charted. Mission complete.');
   }
   return events;
 }
@@ -341,7 +341,7 @@ export function stepWorld(world, dt, input) {
     world.status = 'over';
     world.reason = 'The 12 sols ran out.';
     events |= EVENT_OVER;
-    pushLog(world, `Time up. ${world.surveyedCount} of 8 sites surveyed.`);
+    pushLog(world, `Time up. ${world.surveyedCount} of 10 sites surveyed.`);
   }
 
   if (input.targetId) world.targetId = input.targetId;

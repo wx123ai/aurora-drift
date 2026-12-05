@@ -235,7 +235,7 @@ export function createRenderer(canvas) {
     ctx.fillStyle = '#7fd4ff';
     ctx.fillText(`${world.credits}cr`, 520, 19);
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(`SURVEYED ${world.surveyedCount}/8`, 600, 19);
+    ctx.fillText(`SURVEYED ${world.surveyedCount}/10`, 600, 19);
     // Warnings a captain cannot miss.
     if (world.status === 'play') {
       ctx.font = 'bold 13px monospace';
@@ -262,7 +262,7 @@ export function createRenderer(canvas) {
       ctx.font = '12px monospace';
       ctx.fillStyle = 'rgba(201, 214, 232, 0.95)';
       const dist = Math.round(Math.hypot(ship.x - target.x, ship.y - target.y) / 10);
-      ctx.fillText(`OBJECTIVE — survey ${target.name}  ·  ${dist} km  ·  click a planet to retarget`, 12, 50);
+      ctx.fillText(`OBJECTIVE — survey ${target.name}  ·  ${dist} km  ·  click a planet to retarget  ·  H — help`, 12, 50);
     }
   }
 
@@ -314,6 +314,34 @@ export function createRenderer(canvas) {
     ctx.font = '10px monospace';
     ctx.fillStyle = 'rgba(255,255,255,0.75)';
     ctx.fillText('SECTOR MAP', x + 6, y + 12);
+  }
+
+  function drawHelp() {
+    ctx.fillStyle = 'rgba(3, 6, 14, 0.78)';
+    ctx.fillRect(0, 0, VIEW.width, VIEW.height);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#7fd4ff';
+    ctx.font = 'bold 34px monospace';
+    ctx.fillText('HOW TO FLY', VIEW.width / 2, 180);
+    ctx.fillStyle = '#e8eef7';
+    ctx.font = '16px monospace';
+    const lines = [
+      'Survey all 10 sites before the 12 sols run out.',
+      '',
+      'WASD / arrows — thrust      SHIFT — boost burn (2.2x fuel)',
+      'E — scan nearby sites      F — hold to survey / refuel',
+      'Click a planet — retarget      P — pause      M — mute',
+      'R — restart      H — close this help',
+      '',
+      'Fly through supply caches for +20 fuel, +10cr.',
+      'Refuel at Port Meridian for 10cr. Scoop fuel at Hollow Choir.',
+      '',
+      'Press H to keep flying.',
+    ];
+    lines.forEach((line, i) => {
+      ctx.fillText(line, VIEW.width / 2, 230 + i * 28);
+    });
+    ctx.textAlign = 'left';
   }
 
   function overlay(title, lines, accent) {
@@ -491,6 +519,7 @@ export function createRenderer(canvas) {
       drawHud(world, time);
       drawLog(world);
       drawMinimap(world);
+      if (ui.help && screen === SCREEN_PLAY) drawHelp();
 
       // Dock hint.
       if (ui.dockHint && screen === SCREEN_PLAY) {
@@ -512,15 +541,15 @@ export function createRenderer(canvas) {
         const roster = world.sites.filter((s) => s.kind !== 'base' && s.id !== 'anomaly');
         const rosterLine = (list) => list.map((s) => `· ${s.name} ${s.data}`).join('   ');
         overlay('AURORA DRIFT', [
-          'Survey the Veil Reach — 8 sites, 12 sols, one ship.',
+          'Survey the Veil Reach — 10 sites, 12 sols, one ship.',
           '',
-          rosterLine(roster.slice(0, 4)),
-          rosterLine(roster.slice(4)),
-          'Derelict K-9 or Vesper Ruin hides a ninth signal — the Veil Anomaly.',
+          rosterLine(roster.slice(0, 5)),
+          rosterLine(roster.slice(5)),
+          'Derelict K-9 or Vesper Ruin hides a hidden signal — the Veil Anomaly.',
           '',
           'WASD / arrows — thrust    SHIFT — boost burn    E — scan',
           'F — hold to survey / refuel    Click a planet to retarget',
-          'P — pause    M — mute    Fly through supply caches for fuel + credits',
+          'P — pause    M — mute    H — help    Fly through supply caches for fuel + credits',
           '',
           `Best score: ${best}`,
           '',
@@ -537,7 +566,7 @@ export function createRenderer(canvas) {
         overlay('MISSION OVER', [
           world.reason,
           '',
-          `Sites surveyed: ${world.surveyedCount} / 8     Data: ${world.data}     Credits: ${world.credits}`,
+          `Sites surveyed: ${world.surveyedCount} / 10     Data: ${world.data}     Credits: ${world.credits}`,
           `Final score: ${world.data + world.credits * 2 + Math.round(world.ship.hull)}`,
           '',
           'Press R to fly again',
@@ -545,7 +574,7 @@ export function createRenderer(canvas) {
       } else if (screen === SCREEN_COMPLETE) {
         const surveyed = world.sites.filter((s) => s.surveyed).map((s) => s.name).join(' · ');
         overlay('SECTOR CHARTED', [
-          'All 8 sites surveyed. The Veil Reach is yours, Captain.',
+          'All 10 sites surveyed. The Veil Reach is yours, Captain.',
           surveyed,
           '',
           `Data: ${world.data}     Credits: ${world.credits}     Hull: ${Math.round(world.ship.hull)}`,

@@ -49,7 +49,7 @@ console errors, ship moves, fuel falls while thrusting.
   ~1.6× vs the same input without boost.
 - Cache: a fresh world has 3 caches; steering the ship onto one marks it
   taken, adds +20 fuel (capped at 100) and +10 credits.
-- Complete: surveying all 8 sites sets status `complete`.
+- Complete: surveying all 10 sites sets status `complete`.
 
 ## Results (v2, 2026-12-05)
 
@@ -64,3 +64,16 @@ console errors, ship moves, fuel falls while thrusting.
   surveys at least one site by keyboard; autopilot completes the sector
   in the `complete` shot (final score 2178).
 - Kit check: 14 passed, 0 failed (see submission log).
+
+## Results (v3 — 10 sites + H help, 2026-12-05)
+
+- Syntax: all files pass `node --check`.
+- Dossier: two runs byte-identical (re-run after the new screenshots),
+  SHA-256 `fb50cf5af3a78ce31f79f5eb0cb7870b1c33cbb0f77f081dc76e23018be713e2`.
+- Screenshots: 4 retaken, 1280×720; complete shot shows SECTOR CHARTED,
+  SURVEYED 10/10, final score 2606; start shot shows the 10-site roster
+  and the objective line with "H — help".
+- Play test: zero network requests, zero console errors, keyboard survey
+  works; new sites Glacier's End and Dune of Echoes present in the world.
+- H help: pressing H opens the HOW TO FLY overlay and freezes the world
+  (time 0.67 → 0.67), pressing H again resumes it (→ 1.38), zero errors.
